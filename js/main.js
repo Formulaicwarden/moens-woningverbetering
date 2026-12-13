@@ -79,6 +79,32 @@
     });
   }
 
+  /* ---------- Dienstkaarten: langzaam oranje vullen, klik = offerte met soort klus ---------- */
+  const typeSelect = document.getElementById('f-type');
+  document.querySelectorAll('.service-card').forEach((card) => {
+    const setOrigin = (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--x', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--y', (e.clientY - r.top) + 'px');
+    };
+    // muis: vullen zolang je erop blijft
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { setOrigin(e); card.classList.add('fill'); } });
+    card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') card.classList.remove('fill'); });
+    // vinger: vullen vanaf waar je drukt, stoppen als je gaat scrollen
+    card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { setOrigin(e); card.classList.add('fill'); } });
+    ['pointercancel', 'pointerup'].forEach((ev) => card.addEventListener(ev, (e) => {
+      if (e.pointerType !== 'mouse' && ev === 'pointercancel') card.classList.remove('fill');
+    }));
+    card.addEventListener('contextmenu', (e) => e.preventDefault());
+    card.addEventListener('click', () => {
+      const t = card.dataset.type;
+      const opt = [...typeSelect.options].find((o) => o.text === t);
+      if (opt) typeSelect.value = opt.value;
+      typeSelect.classList.remove('flash'); void typeSelect.offsetWidth; typeSelect.classList.add('flash');
+      setTimeout(() => card.classList.remove('fill'), 600);
+    });
+  });
+
   /* ---------- Duim-balk verbergen bij omlaag scrollen ---------- */
   const bar = document.querySelector('.thumb-bar');
   let lastY = window.scrollY;
@@ -144,9 +170,8 @@
   });
 
   ScrollTrigger.batch('.service-card', {
-    start: 'top 90%',
-    onEnter: (els) => gsap.from(els, { y: 60, opacity: 0, rotateX: -12, transformOrigin: 'top center', duration: 0.9, stagger: 0.08, ease: 'power3.out' }),
-    once: true,
+    start: 'top 92%', once: true,
+    onEnter: (els) => gsap.from(els, { y: 40, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' }),
   });
 
   gsap.from('.project', { x: 80, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.projects', start: 'top 75%' } });
@@ -181,7 +206,7 @@
 
   /* ---------- 3D tilt op kaarten (desktop) ---------- */
   if (!isMobile()) {
-    document.querySelectorAll('.service-card, .stat-card').forEach((card) => {
+    document.querySelectorAll('.stat-card').forEach((card) => {
       card.addEventListener('pointermove', (e) => {
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
