@@ -16,15 +16,14 @@
   });
 
   /* ---------- Lettertype-keuze (mockup) ---------- */
-  const fontBtns = document.querySelectorAll('.font-toggle button');
+  const fontSel = document.getElementById('font-select');
   const setFont = (f) => {
-    document.body.classList.toggle('font-b', f === 'b');
-    fontBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.font === f)));
-    try { localStorage.setItem('moens-font', f); } catch (e) {}
+    document.body.dataset.font = f; fontSel.value = f;
+    try { localStorage.setItem('moens-font2', f); } catch (e) {}
     if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 300);
   };
-  fontBtns.forEach((b) => b.addEventListener('click', () => setFont(b.dataset.font)));
-  try { const saved = localStorage.getItem('moens-font'); if (saved) setFont(saved); } catch (e) {}
+  fontSel.addEventListener('change', () => setFont(fontSel.value));
+  try { const saved = localStorage.getItem('moens-font2'); if (saved) setFont(saved); } catch (e) {}
 
   /* ---------- Mobiel menu ---------- */
   const menuBtn = document.querySelector('.menu-btn');

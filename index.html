@@ -6,20 +6,26 @@
   <title>Moens Woningverbetering | Allround vakman in Ede</title>
   <meta name="description" content="Moens Woningverbetering uit Ede: verbouwen, timmerwerk, badkamers, keukens, tegelwerk en alle klussen in en om het huis.">
   <meta name="theme-color" content="#1c2b48">
-  <link rel="preload" href="fonts/black-ops-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/lenis.css">
   <link rel="stylesheet" href="vendor/swiper-bundle.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-font="1">
 
 <!-- Mockup-balk: alleen voor de eerste versie -->
 <div class="mockup-bar" role="note">
   <span><strong>Eerste ontwerp</strong> · gele labels = nog in te vullen samen met u</span>
-  <div class="font-toggle" role="group" aria-label="Lettertype kiezen">
-    <button type="button" data-font="a" aria-pressed="true">Blok</button>
-    <button type="button" data-font="b" aria-pressed="false">Vintage</button>
-  </div>
+  <label class="font-pick">Lettertype
+    <select id="font-select">
+      <option value="1">1 · Archivo</option>
+      <option value="2">2 · Bebas + Inter</option>
+      <option value="3">3 · Barlow</option>
+      <option value="4">4 · Oswald + Inter</option>
+      <option value="5">5 · Rubik</option>
+      <option value="6">6 · Space Grotesk</option>
+    </select>
+  </label>
   <button class="mockup-toggle" type="button" aria-pressed="true">Labels verbergen</button>
 </div>
 
