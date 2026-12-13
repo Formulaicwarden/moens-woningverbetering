@@ -84,13 +84,35 @@
   const FILL_MS = 4000;
   const touchMode = window.matchMedia('(hover: none), (pointer: coarse)').matches;
   const FILL_MS_TOUCH = 2200;
+  // vingerpositie blijven volgen, ook tijdens het scrollen (passief, dus scrollen hapert niet)
+  let finger = null;
+  const cardStarters = [];
+  if (touchMode) {
+    const track = (e) => {
+      const t = e.touches[0]; if (!t) return;
+      finger = { x: t.clientX, y: t.clientY };
+      cardStarters.forEach((fn) => fn(finger));
+    };
+    addEventListener('touchstart', track, { passive: true });
+    addEventListener('touchmove', track, { passive: true });
+    addEventListener('touchend', () => { finger = null; }, { passive: true });
+    addEventListener('touchcancel', () => { finger = null; }, { passive: true });
+  }
   document.querySelectorAll('.service-card').forEach((card) => {
     const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, t: 0, on: false, raf: 0, last: 0, scroll: false };
     const local = (e) => { const b = card.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     const tick = (now) => {
       const dt = Math.min(64, now - (st.last || now)); st.last = now;
       const b = card.getBoundingClientRect();
-      if (st.scroll) { st.tx = b.width * 0.5; st.ty = Math.min(b.height, Math.max(0, innerHeight * 0.5 - b.top)); }
+      if (st.scroll) {
+        const fx = finger ? finger.x : b.left + b.width * 0.5;
+        const fy = finger ? finger.y : innerHeight * 0.5;
+        st.tx = Math.min(b.width, Math.max(0, fx - b.left));
+        st.ty = Math.min(b.height, Math.max(0, fy - b.top));
+        const inBand = b.bottom > innerHeight * 0.35 && b.top < innerHeight * 0.65;
+        const under = finger && finger.x >= b.left && finger.x <= b.right && finger.y >= b.top && finger.y <= b.bottom;
+        st.on = !!(inBand || under);
+      }
       const maxR = Math.hypot(b.width, b.height) * 2;
       // volgen met vertraging
       const k = 1 - Math.pow(0.0025, dt / 1000);
@@ -121,6 +143,15 @@
     card.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e); });
     card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
     // telefoon: kaart kleurt mee tijdens het scrollen zodra hij midden in beeld komt (geen aanraking nodig)
+    if (touchMode) {
+      // kaart onder je vinger begint ook meteen te kleuren
+      cardStarters.push((f) => {
+        const b = card.getBoundingClientRect();
+        if (f.x >= b.left && f.x <= b.right && f.y >= b.top && f.y <= b.bottom && !st.on) {
+          st.scroll = true; start({ clientX: f.x, clientY: f.y });
+        }
+      });
+    }
     if (touchMode && 'IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) {
