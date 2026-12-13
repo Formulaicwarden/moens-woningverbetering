@@ -15,16 +15,6 @@
     toggle.setAttribute('aria-pressed', 'false');
   });
 
-  /* ---------- Lettertype-keuze (mockup) ---------- */
-  const fontSel = document.getElementById('font-select');
-  const setFont = (f) => {
-    document.body.dataset.font = f; fontSel.value = f;
-    try { localStorage.setItem('moens-font2', f); } catch (e) {}
-    if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 300);
-  };
-  fontSel.addEventListener('change', () => setFont(fontSel.value));
-  try { const saved = localStorage.getItem('moens-font2'); if (saved) setFont(saved); } catch (e) {}
-
   /* ---------- Mobiel menu ---------- */
   const menuBtn = document.querySelector('.menu-btn');
   const menu = document.getElementById('mobile-menu');
