@@ -15,6 +15,17 @@
     toggle.setAttribute('aria-pressed', 'false');
   });
 
+  /* ---------- Lettertype-keuze (mockup) ---------- */
+  const fontBtns = document.querySelectorAll('.font-toggle button');
+  const setFont = (f) => {
+    document.body.classList.toggle('font-b', f === 'b');
+    fontBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.font === f)));
+    try { localStorage.setItem('moens-font', f); } catch (e) {}
+    if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 300);
+  };
+  fontBtns.forEach((b) => b.addEventListener('click', () => setFont(b.dataset.font)));
+  try { const saved = localStorage.getItem('moens-font'); if (saved) setFont(saved); } catch (e) {}
+
   /* ---------- Mobiel menu ---------- */
   const menuBtn = document.querySelector('.menu-btn');
   const menu = document.getElementById('mobile-menu');
@@ -82,47 +93,19 @@
   /* ---------- Dienstkaarten: zachte gloed volgt muis/vinger, vult in ~4 s; klik = offerte ---------- */
   const typeSelect = document.getElementById('f-type');
   const FILL_MS = 4000;
-  const touchMode = window.matchMedia('(hover: none), (pointer: coarse)').matches;
   const FILL_MS_TOUCH = 2200;
-  // vingerpositie blijven volgen, ook tijdens het scrollen (passief, dus scrollen hapert niet)
-  let finger = null;
-  if (touchMode) {
-    const track = (e) => {
-      const t = e.touches[0]; if (!t) return;
-      finger = { x: t.clientX, y: t.clientY };
-    };
-    addEventListener('touchstart', track, { passive: true });
-    addEventListener('touchmove', track, { passive: true });
-    addEventListener('touchend', () => { finger = null; }, { passive: true });
-    addEventListener('touchcancel', () => { finger = null; }, { passive: true });
-  }
   document.querySelectorAll('.service-card').forEach((card) => {
-    const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, t: 0, on: false, raf: 0, last: 0, scroll: false };
+    const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, t: 0, on: false, raf: 0, last: 0, touch: false };
     const local = (e) => { const b = card.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     const tick = (now) => {
       const dt = Math.min(64, now - (st.last || now)); st.last = now;
       const b = card.getBoundingClientRect();
-      if (st.scroll) {
-        const fx = finger ? finger.x : b.left + b.width * 0.5;
-        const fy = finger ? finger.y : innerHeight * 0.5;
-        st.tx = Math.min(b.width, Math.max(0, fx - b.left));
-        st.ty = Math.min(b.height, Math.max(0, fy - b.top));
-      }
       const maxR = Math.hypot(b.width, b.height) * 2;
       // volgen met vertraging
       const k = 1 - Math.pow(0.0025, dt / 1000);
       st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k;
       // groeien terwijl je erop blijft, terugtrekken als je weggaat
-      if (st.scroll) {
-        // telefoon: vulling hangt af van hoe dicht de kaart bij het midden van het scherm is,
-        // zodat de kleur tijdens het scrollen meeloopt
-        const d = Math.abs(b.top + b.height / 2 - innerHeight / 2) / (innerHeight * 0.5);
-        const target = st.on ? Math.min(1, Math.max(0, (0.55 - d) / 0.35)) : 0;
-        st.t += (target - st.t) * (1 - Math.pow(0.04, dt / 1000));
-        if (st.t < 0.002 && !st.on) st.t = 0;
-      } else {
-        st.t = st.on ? Math.min(1, st.t + dt / FILL_MS) : Math.max(0, st.t - dt / 700);
-      }
+      st.t = st.on ? Math.min(1, st.t + dt / (st.touch ? FILL_MS_TOUCH : FILL_MS)) : Math.max(0, st.t - dt / 700);
       const e = Math.pow(st.t, 2.5); // begint rustig, versnelt pas later
       st.r = 70 * Math.min(1, st.t * 5) + e * maxR;
       if (!st.on && st.t === 0) st.r = 0;
@@ -143,19 +126,14 @@
     const move = (e) => { const [x, y] = local(e); st.tx = x; st.ty = y; };
     const stop = () => { st.on = false; if (!st.raf) st.raf = requestAnimationFrame(tick); };
 
-    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') start(e); });
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { st.touch = false; start(e); } });
     card.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e); });
     card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
-    // telefoon: kaart kleurt mee tijdens het scrollen zodra hij midden in beeld komt (geen aanraking nodig)
-    if (touchMode && 'IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) {
-          const b = card.getBoundingClientRect();
-          st.scroll = true;
-          start({ clientX: b.left + b.width / 2, clientY: innerHeight / 2 });
-        } else stop();
-      }, { rootMargin: '0px' }).observe(card);
-    }
+    // telefoon: vasthouden = kleur vult vanaf je vinger, loslaten of scrollen = terug
+    card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { st.touch = true; start(e); } });
+    card.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && st.on) move(e); });
+    card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') stop(); });
+    card.addEventListener('pointercancel', stop);
     card.addEventListener('contextmenu', (e) => e.preventDefault());
     card.addEventListener('click', () => {
       const opt = [...typeSelect.options].find((o) => o.text === card.dataset.type);
