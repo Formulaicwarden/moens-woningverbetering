@@ -161,15 +161,9 @@
 
   <!-- PROJECTEN -->
   <section class="projects" id="projecten">
-    <div class="section-head split">
-      <div>
-        <p class="eyebrow">Projecten</p>
-        <h2 class="reveal">Recent opgeleverd</h2>
-      </div>
-      <div class="swiper-nav">
-        <button class="sw-prev" type="button" aria-label="Vorig project"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="sw-next" type="button" aria-label="Volgend project"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
+    <div class="section-head">
+      <p class="eyebrow">Projecten</p>
+      <h2 class="reveal">Recent opgeleverd</h2>
     </div>
     <span class="ph ph-block" data-note="Foto's">Hier komen echte foto's van uw projecten. Voor/na-foto's werken het best.</span>
 
@@ -196,7 +190,10 @@
           <h3>Nieuwe dakgoten en boeidelen</h3><p>Ede · <span class="ph ph-mini">projectnaam</span></p>
         </div>
       </div>
-      <div class="swiper-pagination"></div>
+    </div>
+    <div class="scrub" role="slider" tabindex="0" aria-label="Door projecten bladeren" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="scrub-track"><div class="scrub-fill"><span class="scrub-knob"></span></div></div>
+      <span class="scrub-count"><b class="scrub-cur">01</b> / <span class="scrub-total">05</span></span>
     </div>
   </section>
 
@@ -233,27 +230,35 @@
 
   <!-- REVIEWS -->
   <section class="reviews">
-    <div class="section-head">
-      <p class="eyebrow light">Ervaringen</p>
-      <h2 class="reveal">Wat klanten zeggen</h2>
-      <p class="lead"><span class="stars" aria-hidden="true">★★★★★</span> 5,0 gemiddeld op Google</p>
-    </div>
-    <div class="swiper review-swiper">
-      <div class="swiper-wrapper">
-        <figure class="swiper-slide review">
-          <blockquote>"De heer Moens is zeer kundig in wat hij doet. Wij zijn uiterst goed geholpen met onze verbouwing en zijn zeer tevreden met het resultaat. Er werd goed met ons meegedacht en er werden goede oplossingen voor ons aangedragen."</blockquote>
-          <figcaption><strong>Loes V.</strong> · Google review</figcaption>
-        </figure>
-        <figure class="swiper-slide review">
-          <blockquote>"Moens is een allround vakman die goed werk aflevert, netjes en nauwkeurig werkt, meedenkt voor de beste oplossing en zich aan afspraken houdt. Kortom aan te bevelen."</blockquote>
-          <figcaption><strong>Gerard v. P.</strong> · Google review</figcaption>
-        </figure>
-        <figure class="swiper-slide review">
-          <blockquote class="muted">Ruimte voor meer reviews. Vraag tevreden klanten om een Google review, dan komen ze hier te staan.</blockquote>
-          <figcaption><span class="ph ph-mini">nieuwe review</span></figcaption>
-        </figure>
+    <div class="reviews-inner">
+      <div class="score">
+        <p class="eyebrow light">Ervaringen</p>
+        <div class="score-big"><span class="count-dec">5,0</span></div>
+        <span class="stars score-stars" aria-hidden="true">★★★★★</span>
+        <p class="score-sub">gemiddeld op Google</p>
+        <h2 class="reveal">Wat klanten<br><span class="hl-light">zeggen</span></h2>
       </div>
-      <div class="swiper-pagination"></div>
+
+      <figure class="review r1">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <blockquote>De heer Moens is zeer kundig in wat hij doet. Wij zijn uiterst goed geholpen met onze verbouwing en zijn zeer tevreden met het resultaat. Er werd goed met ons meegedacht en er werden goede oplossingen voor ons aangedragen.</blockquote>
+        <figcaption><span class="avatar">L</span><span><strong>Loes V.</strong><br>Google review · ★★★★★</span></figcaption>
+      </figure>
+
+      <figure class="review r2">
+        <blockquote>Een allround vakman die goed werk aflevert, netjes en nauwkeurig werkt, meedenkt voor de beste oplossing en zich aan afspraken houdt.</blockquote>
+        <figcaption><span class="avatar">G</span><span><strong>Gerard v. P.</strong><br>Google review · ★★★★★</span></figcaption>
+      </figure>
+
+      <figure class="review r3">
+        <blockquote>Kortom: aan te bevelen.</blockquote>
+        <figcaption>— Gerard v. P.</figcaption>
+      </figure>
+
+      <div class="review r4 note">
+        <p>Ruimte voor meer reviews. Tevreden klanten vragen om een Google review, dan komen ze hier.</p>
+        <span class="ph ph-mini">nieuwe review</span>
+      </div>
     </div>
   </section>
 
@@ -295,9 +300,61 @@
   </section>
 </main>
 
-<footer class="footer">
-  <span>© 2026 Moens Woningverbetering · Ede</span>
-  <span>KvK <span class="ph ph-mini">nummer</span></span>
+<footer class="site-footer">
+  <div class="footer-card">
+    <div class="footer-scene" aria-hidden="true">
+      <svg class="scene-svg" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
+        <circle class="sun" cx="840" cy="170" r="110" fill="#ffd66b" opacity=".9"/>
+        <path class="roofs-back" fill="#7a4038" d="M0 180 L60 130 L120 180 L120 160 L200 90 L280 160 L340 160 L400 110 L460 160 L520 160 L600 80 L680 160 L760 160 L820 120 L880 160 L960 160 L1040 90 L1120 160 L1200 130 L1200 320 L0 320Z"/>
+        <path class="roofs-front" fill="#2b1f2c" d="M0 260 L0 220 L90 150 L180 220 L180 260 L240 260 L240 200 L330 130 L420 200 L420 260 L470 260 L470 240 L560 170 L650 240 L650 260 L720 260 L720 190 L800 130 L880 190 L880 260 L930 260 L930 220 L1030 140 L1130 220 L1130 260 L1200 260 L1200 320 L0 320Z"/>
+        <g class="windows" fill="#ffcf5c">
+          <rect x="120" y="220" width="16" height="20" rx="2"/><rect x="300" y="205" width="16" height="20" rx="2"/><rect x="350" y="205" width="16" height="20" rx="2"/>
+          <rect x="590" y="220" width="16" height="18" rx="2"/><rect x="780" y="200" width="16" height="20" rx="2"/><rect x="1010" y="220" width="16" height="20" rx="2"/>
+        </g>
+      </svg>
+      <span class="ph scene-ph">Hier kan een mooie projectfoto (bijv. bij zonsondergang)</span>
+    </div>
+
+    <div class="footer-cta">
+      <h2>Begin uw klus</h2>
+      <p>Elk mooi resultaat begint met een gesprek. Vertel wat u in gedachten heeft, dan denken we met u mee.</p>
+      <a class="btn btn-light btn-lg" href="#contact">Plan een afspraak</a>
+      <div class="rating rating-light"><span class="stars" aria-hidden="true">★★★★★</span><span>5,0 op Google</span></div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo logo-light" href="#top">
+          <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22"><path d="M4 16 16 5l12 11v11a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg></span>
+          <span class="logo-text">Moens<small>Woningverbetering</small></span>
+        </a>
+        <p>Allround vakmanschap in en om het huis, voor Ede en omgeving.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Diensten</h3>
+        <a href="#diensten">Verbouwing &amp; uitbouw</a><a href="#diensten">Badkamer &amp; keuken</a><a href="#diensten">Timmerwerk</a><a href="#diensten">Kleine klussen</a>
+      </div>
+      <div class="footer-col">
+        <h3>Bedrijf</h3>
+        <a href="#over">Over ons</a><a href="#werkwijze">Werkwijze</a><a href="#projecten">Projecten</a><a href="#contact">Offerte</a>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <a href="tel:+31318622311">0318 622 311</a><a href="mailto:moenswoningverbetering@gmail.com">E-mail ons</a><span>Sint Hubertus 173<br>6713 JT Ede</span>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>© 2026 Moens Woningverbetering · KvK <span class="ph ph-mini">nummer</span></span>
+      <div class="socials">
+        <a href="https://wa.me/31623226833" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A9 9 0 1 1 8 19.5zM9 8.5c0 4 2.5 6.5 6.5 6.5l1-1.5-2-1-1 1c-1.2-.5-2.5-1.8-3-3l1-1-1-2z"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-word" aria-hidden="true">MOENS</div>
+  </div>
 </footer>
 
 <!-- Duim-balk onderaan op de telefoon -->

@@ -32,18 +32,50 @@
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 
-  /* ---------- Swipers (vingervriendelijk) ---------- */
+  /* ---------- Projecten-swiper + sleepbare tijdlijn ---------- */
   if (window.Swiper) {
-    new Swiper('.project-swiper', {
-      slidesPerView: 1.15, spaceBetween: 16, grabCursor: true,
-      pagination: { el: '.project-swiper .swiper-pagination', clickable: true },
-      navigation: { nextEl: '.sw-next', prevEl: '.sw-prev' },
+    const sw = new Swiper('.project-swiper', {
+      slidesPerView: 1.15, spaceBetween: 16, grabCursor: true, speed: 500,
       breakpoints: { 640: { slidesPerView: 2.1, spaceBetween: 20 }, 1000: { slidesPerView: 3, spaceBetween: 24 } },
     });
-    new Swiper('.review-swiper', {
-      slidesPerView: 1.08, spaceBetween: 16, grabCursor: true, autoHeight: false,
-      pagination: { el: '.review-swiper .swiper-pagination', clickable: true },
-      breakpoints: { 820: { slidesPerView: 2, spaceBetween: 24 } },
+    const scrub = document.querySelector('.scrub');
+    const track = scrub.querySelector('.scrub-track');
+    const fill = scrub.querySelector('.scrub-fill');
+    const cur = scrub.querySelector('.scrub-cur');
+    const total = sw.slides.length;
+    scrub.querySelector('.scrub-total').textContent = String(total).padStart(2, '0');
+    const pad = (n) => String(n).padStart(2, '0');
+    const render = (p) => {
+      p = Math.min(1, Math.max(0, p || 0));
+      fill.style.width = (p * 100) + '%';
+      scrub.setAttribute('aria-valuenow', Math.round(p * 100));
+      cur.textContent = pad(Math.min(total, Math.round(p * (total - 1)) + 1));
+    };
+    render(0);
+    sw.on('progress', (_, p) => render(p));
+    sw.on('setTranslate', () => render(sw.progress));
+
+    const toProgress = (x) => {
+      const r = track.getBoundingClientRect();
+      return Math.min(1, Math.max(0, (x - r.left) / r.width));
+    };
+    let dragging = false;
+    scrub.addEventListener('pointerdown', (e) => {
+      dragging = true; scrub.classList.add('dragging'); scrub.setPointerCapture(e.pointerId);
+      sw.setProgress(toProgress(e.clientX), 300);
+    });
+    scrub.addEventListener('pointermove', (e) => { if (dragging) sw.setProgress(toProgress(e.clientX), 0); });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; scrub.classList.remove('dragging');
+      // snap naar dichtstbijzijnde project
+      sw.slideTo(Math.round(sw.progress * (sw.snapGrid.length - 1)), 400);
+    };
+    scrub.addEventListener('pointerup', end);
+    scrub.addEventListener('pointercancel', end);
+    scrub.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { sw.slideNext(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { sw.slidePrev(); e.preventDefault(); }
     });
   }
 
@@ -132,6 +164,21 @@
       gsap.from('.step', { y: 50, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 80%' } });
     },
   });
+
+  /* ---------- Reviews: kaarten vallen schuin op hun plek ---------- */
+  gsap.from('.score-big', { yPercent: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.reviews', start: 'top 70%' } });
+  gsap.utils.toArray('.review').forEach((el, i) => {
+    gsap.from(el, { y: 120, rotate: i % 2 ? 8 : -8, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
+  });
+  gsap.to('.quote-mark', { yPercent: -30, rotate: -8, ease: 'none', scrollTrigger: { trigger: '.reviews', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  /* ---------- Footer: zon zakt, daken schuiven, grote tekst komt op ---------- */
+  const ft = { trigger: '.footer-card', start: 'top bottom', end: 'bottom bottom', scrub: true };
+  gsap.fromTo('.footer-scene .sun', { attr: { cy: 90 } }, { attr: { cy: 190 }, ease: 'none', scrollTrigger: ft });
+  gsap.fromTo('.roofs-back', { y: 60 }, { y: 0, ease: 'none', scrollTrigger: ft });
+  gsap.fromTo('.roofs-front', { y: 120 }, { y: 0, ease: 'none', scrollTrigger: ft });
+  gsap.from('.footer-word', { yPercent: 50, ease: 'none', scrollTrigger: { trigger: '.footer-card', start: 'center bottom', end: 'bottom bottom', scrub: true } });
+  gsap.from('.footer-cta > *', { y: 40, opacity: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.footer-cta', start: 'top 80%' } });
 
   gsap.from('.contact-form', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.contact', start: 'top 75%' } });
 
