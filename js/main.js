@@ -82,24 +82,29 @@
   /* ---------- Dienstkaarten: zachte gloed volgt muis/vinger, vult in ~4 s; klik = offerte ---------- */
   const typeSelect = document.getElementById('f-type');
   const FILL_MS = 4000;
+  const touchMode = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  const FILL_MS_TOUCH = 2200;
   document.querySelectorAll('.service-card').forEach((card) => {
-    const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, t: 0, on: false, raf: 0, last: 0 };
+    const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, t: 0, on: false, raf: 0, last: 0, scroll: false };
     const local = (e) => { const b = card.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     const tick = (now) => {
       const dt = Math.min(64, now - (st.last || now)); st.last = now;
       const b = card.getBoundingClientRect();
+      if (st.scroll) { st.tx = b.width * 0.5; st.ty = Math.min(b.height, Math.max(0, innerHeight * 0.5 - b.top)); }
       const maxR = Math.hypot(b.width, b.height) * 2;
       // volgen met vertraging
       const k = 1 - Math.pow(0.0025, dt / 1000);
       st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k;
       // groeien terwijl je erop blijft, terugtrekken als je weggaat
-      st.t = st.on ? Math.min(1, st.t + dt / FILL_MS) : Math.max(0, st.t - dt / 700);
+      st.t = st.on ? Math.min(1, st.t + dt / (st.scroll ? FILL_MS_TOUCH : FILL_MS)) : Math.max(0, st.t - dt / 700);
       const e = Math.pow(st.t, 2.5); // begint rustig, versnelt pas later
       st.r = 70 * Math.min(1, st.t * 5) + e * maxR;
       if (!st.on && st.t === 0) st.r = 0;
       card.style.setProperty('--x', st.x + 'px');
       card.style.setProperty('--y', st.y + 'px');
       card.style.setProperty('--r', st.r + 'px');
+      const tp = Math.min(1, Math.max(0, (st.t - 0.3) / 0.45));
+      card.style.setProperty('--p', (tp * 100).toFixed(1) + '%');
       card.classList.toggle('fill', st.t > 0.8);
       if (st.on || st.t > 0) st.raf = requestAnimationFrame(tick); else { st.raf = 0; st.last = 0; }
     };
@@ -113,11 +118,18 @@
     const stop = () => { st.on = false; if (!st.raf) st.raf = requestAnimationFrame(tick); };
 
     card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') start(e); });
-    card.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || st.on) move(e); });
+    card.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e); });
     card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
-    card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') start(e); });
-    card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') stop(); });
-    card.addEventListener('pointercancel', stop);
+    // telefoon: kaart kleurt mee tijdens het scrollen zodra hij midden in beeld komt (geen aanraking nodig)
+    if (touchMode && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          const b = card.getBoundingClientRect();
+          st.scroll = true;
+          start({ clientX: b.left + b.width / 2, clientY: innerHeight / 2 });
+        } else stop();
+      }, { rootMargin: '-35% 0px -35% 0px' }).observe(card);
+    }
     card.addEventListener('contextmenu', (e) => e.preventDefault());
     card.addEventListener('click', () => {
       const opt = [...typeSelect.options].find((o) => o.text === card.dataset.type);

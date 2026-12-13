@@ -187,9 +187,10 @@ body.clean .nav { top: 12px; }
     rgba(227,160,122,1) 0%, rgba(227,160,122,.92) 30%, rgba(227,160,122,.55) 60%, rgba(227,160,122,.18) 82%, rgba(227,160,122,0) 100%);
 }
 .service-card.fill { border-color: var(--accent); transition: border-color .8s ease; }
-.service-card h3, .service-card p, .service-card .card-cta { transition: color .8s ease; }
-.service-card.fill h3 { color: var(--ink); }
-.service-card.fill p { color: #4a2618; }
+/* tekstkleur loopt gelijk op met de vulling (--p van 0% tot 100%) */
+.service-card { --p: 0%; }
+.service-card h3 { color: color-mix(in oklab, var(--ink) var(--p), var(--white)); }
+.service-card p { color: color-mix(in oklab, #4a2618 var(--p), var(--muted-light)) !important; }
 .service-card .icon {
   width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: var(--white); margin-bottom: 40px;
   /* glas: de kleur erachter schijnt erdoorheen */
