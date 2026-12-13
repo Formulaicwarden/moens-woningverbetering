@@ -471,6 +471,7 @@ body.clean .nav { top: 12px; }
     transition: transform .35s var(--ease);
   }
   .thumb-bar.hide { transform: translateY(140%); }
+  .thumb-bar { will-change: transform; }
   .thumb-bar a {
     display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px;
     border-radius: 16px; color: var(--white); text-decoration: none; font-weight: 600; font-size: 15px;
@@ -488,6 +489,12 @@ body.clean .nav { top: 12px; }
   .service-card p { margin: 0; }
   .mockup-bar { font-size: 12px; gap: 8px; }
   .mockup-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* telefoon: geen blur achter de icoontjes (zwaar tijdens scrollen) */
+@media (hover: none) {
+  .service-card .icon { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.12); }
+  .service-card::before { will-change: background; }
 }
 
 @media (prefers-reduced-motion: reduce) {
