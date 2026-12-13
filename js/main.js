@@ -79,29 +79,51 @@
     });
   }
 
-  /* ---------- Dienstkaarten: langzaam oranje vullen, klik = offerte met soort klus ---------- */
+  /* ---------- Dienstkaarten: zachte gloed volgt muis/vinger, vult in ~4 s; klik = offerte ---------- */
   const typeSelect = document.getElementById('f-type');
+  const FILL_MS = 4000;
   document.querySelectorAll('.service-card').forEach((card) => {
-    const setOrigin = (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--x', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--y', (e.clientY - r.top) + 'px');
+    const st = { x: 0, y: 0, tx: 0, ty: 0, r: 0, t: 0, on: false, raf: 0, last: 0 };
+    const local = (e) => { const b = card.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const tick = (now) => {
+      const dt = Math.min(64, now - (st.last || now)); st.last = now;
+      const b = card.getBoundingClientRect();
+      const maxR = Math.hypot(b.width, b.height) * 2;
+      // volgen met vertraging
+      const k = 1 - Math.pow(0.0025, dt / 1000);
+      st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k;
+      // groeien terwijl je erop blijft, terugtrekken als je weggaat
+      st.t = st.on ? Math.min(1, st.t + dt / FILL_MS) : Math.max(0, st.t - dt / 700);
+      const e = Math.pow(st.t, 2.5); // begint rustig, versnelt pas later
+      st.r = 70 * Math.min(1, st.t * 5) + e * maxR;
+      if (!st.on && st.t === 0) st.r = 0;
+      card.style.setProperty('--x', st.x + 'px');
+      card.style.setProperty('--y', st.y + 'px');
+      card.style.setProperty('--r', st.r + 'px');
+      card.classList.toggle('fill', st.t > 0.8);
+      if (st.on || st.t > 0) st.raf = requestAnimationFrame(tick); else { st.raf = 0; st.last = 0; }
     };
-    // muis: vullen zolang je erop blijft
-    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { setOrigin(e); card.classList.add('fill'); } });
-    card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') card.classList.remove('fill'); });
-    // vinger: vullen vanaf waar je drukt, stoppen als je gaat scrollen
-    card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { setOrigin(e); card.classList.add('fill'); } });
-    ['pointercancel', 'pointerup'].forEach((ev) => card.addEventListener(ev, (e) => {
-      if (e.pointerType !== 'mouse' && ev === 'pointercancel') card.classList.remove('fill');
-    }));
+    const start = (e) => {
+      const [x, y] = local(e);
+      if (st.t === 0) { st.x = x; st.y = y; }
+      st.tx = x; st.ty = y; st.on = true;
+      if (!st.raf) st.raf = requestAnimationFrame(tick);
+    };
+    const move = (e) => { const [x, y] = local(e); st.tx = x; st.ty = y; };
+    const stop = () => { st.on = false; if (!st.raf) st.raf = requestAnimationFrame(tick); };
+
+    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') start(e); });
+    card.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || st.on) move(e); });
+    card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
+    card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') start(e); });
+    card.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') stop(); });
+    card.addEventListener('pointercancel', stop);
     card.addEventListener('contextmenu', (e) => e.preventDefault());
     card.addEventListener('click', () => {
-      const t = card.dataset.type;
-      const opt = [...typeSelect.options].find((o) => o.text === t);
+      const opt = [...typeSelect.options].find((o) => o.text === card.dataset.type);
       if (opt) typeSelect.value = opt.value;
       typeSelect.classList.remove('flash'); void typeSelect.offsetWidth; typeSelect.classList.add('flash');
-      setTimeout(() => card.classList.remove('fill'), 600);
+      stop();
     });
   });
 
