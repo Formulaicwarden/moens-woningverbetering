@@ -179,13 +179,13 @@ body.clean .nav { top: 12px; }
 .stat-b { right: 12px; bottom: 8%; background: var(--brown); color: rgba(255,255,255,.85); }
 .stat-b strong { color: var(--white); }
 .scroll-down {
-  position: absolute; left: 50%; bottom: 24px; translate: -50% 0;
+  position: absolute; z-index: 3; left: 50%; bottom: 24px; translate: -50% 0;
   display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
   background: var(--sand-light); box-shadow: var(--shadow);
 }
 
 /* ---------- Marquee ---------- */
-.marquee { overflow: hidden; background: var(--brown); color: var(--white); padding: 18px 0; transform: rotate(-1.5deg); margin: 24px -10px 0; }
+.marquee { overflow: hidden; background: var(--brown); color: var(--white); padding: 18px 0; transform: rotate(-1.5deg); margin: 24px -6vw 0; position: relative; z-index: 2; box-shadow: 0 -40px 0 var(--paper), 0 -80px 0 var(--paper), 0 40px 0 var(--ink), 0 80px 0 var(--ink); }
 .marquee-track { display: flex; width: max-content; gap: 48px; animation: marquee 30s linear infinite; }
 .marquee span { font: 400 22px/1 var(--display); white-space: nowrap; display: flex; align-items: center; gap: 48px; }
 .marquee span::after { content: "✦"; font-size: 16px; }
