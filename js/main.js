@@ -172,13 +172,10 @@
   });
   gsap.to('.quote-mark', { yPercent: -30, rotate: -8, ease: 'none', scrollTrigger: { trigger: '.reviews', start: 'top bottom', end: 'bottom top', scrub: true } });
 
-  /* ---------- Footer: zon zakt, daken schuiven, grote tekst komt op ---------- */
-  const ft = { trigger: '.footer-card', start: 'top bottom', end: 'bottom bottom', scrub: true };
-  gsap.fromTo('.footer-scene .sun', { attr: { cy: 90 } }, { attr: { cy: 190 }, ease: 'none', scrollTrigger: ft });
-  gsap.fromTo('.roofs-back', { y: 60 }, { y: 0, ease: 'none', scrollTrigger: ft });
-  gsap.fromTo('.roofs-front', { y: 120 }, { y: 0, ease: 'none', scrollTrigger: ft });
-  gsap.from('.footer-word', { yPercent: 50, ease: 'none', scrollTrigger: { trigger: '.footer-card', start: 'center bottom', end: 'bottom bottom', scrub: true } });
-  gsap.from('.footer-cta > *', { y: 40, opacity: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.footer-cta', start: 'top 80%' } });
+  /* ---------- Footer: foto schuift mee, inhoud komt op ---------- */
+  gsap.to('.footer-photo', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.footer-card', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  gsap.from('.footer-cta > *', { y: 30, opacity: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.footer-cta', start: 'top 85%' } });
+  gsap.from('.notch', { x: -30, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.footer-frame', start: 'top 90%' } });
 
   gsap.from('.contact-form', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.contact', start: 'top 75%' } });
 
